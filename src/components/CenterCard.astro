@@ -25,7 +25,7 @@ const sectionData = sectionEntries.map(
     <div class="cm-content">
       <div class="cm-welcome" data-cm-welcome>
         <h1
-          class="center-card__title cm-title"
+          class="cm-title"
           id="cm-title"
           aria-label="Layer: 088"
         >
@@ -34,7 +34,7 @@ const sectionData = sectionEntries.map(
           >
         </h1>
         <p
-          class="center-card__text cm-text"
+          class="cm-text"
           id="cm-welcome-text"
           aria-label="You may be confused. Perhaps almost as much as I am. If you wish to discover who I am, perhaps this information will be of help. Be careful: they are watching us."
         >
@@ -49,6 +49,21 @@ const sectionData = sectionEntries.map(
       <div class="cm-section" data-cm-section hidden aria-hidden="true"></div>
     </div>
   </div>
+
+  <audio
+    data-intro-audio
+    src="/media/audio/intro.mp3"
+    preload="auto"
+    hidden
+  ></audio>
+  <audio data-side-audio preload="metadata" loop hidden></audio>
+  <audio
+    data-section-audio
+    src="/media/audio/change_section.mp3"
+    preload="auto"
+    hidden
+  ></audio>
+  <audio data-secret-audio preload="metadata" hidden></audio>
 
   <div class="sr-only" data-cm-sr></div>
   <p class="sr-only" aria-live="polite" data-cm-status></p>
@@ -154,6 +169,10 @@ const sectionData = sectionEntries.map(
     color: var(--color-title);
   }
 
+  .cm-verse {
+    line-height: 1.8;
+  }
+
   .cm-terms {
     display: flex;
     flex-direction: column;
@@ -199,16 +218,6 @@ const sectionData = sectionEntries.map(
     margin-left: 0.08em;
     color: currentColor;
     animation: cm-caret 0.8s steps(1, end) infinite;
-  }
-
-  .cm-flash {
-    position: absolute;
-    inset: 0;
-    z-index: 5;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    pointer-events: none;
   }
 
   @keyframes cm-caret {

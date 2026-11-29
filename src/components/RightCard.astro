@@ -18,7 +18,7 @@ import SideToggle from './SideToggle.astro';
   >
     {
       sectionNavA.map(({ id, title }) => (
-        <li class="nav-card__item" role="presentation">
+        <li role="presentation">
           <button
             class="nav-card__link"
             type="button"
@@ -48,7 +48,7 @@ import SideToggle from './SideToggle.astro';
   >
     {
       sectionNavB.map(({ id, title }) => (
-        <li class="nav-card__item" role="presentation">
+        <li role="presentation">
           <button
             class="nav-card__link"
             type="button"
@@ -140,7 +140,6 @@ import SideToggle from './SideToggle.astro';
   .nav-card__link:hover,
   .nav-card__link:focus-visible {
     color: var(--color-text);
-    text-decoration: none;
   }
 
   .nav-card__link:focus-visible {

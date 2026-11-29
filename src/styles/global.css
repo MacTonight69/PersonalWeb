@@ -157,6 +157,7 @@ img {
   }
 
   .card--header,
+  .card--left,
   .card--center,
   .card--right {
     min-height: 10rem;
@@ -230,3 +231,14 @@ img {
 /* =========================================================
    Distribución común para ambos lados
    ========================================================= */
+
+/* Destello del GIF dentro de CM. */
+.cm-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}

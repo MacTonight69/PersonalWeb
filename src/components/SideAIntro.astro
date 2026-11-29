@@ -1,14 +1,16 @@
-<div class="side-a-intro" aria-hidden="true">
+<div class="side-a-intro" aria-hidden="true" hidden>
   <img
     class="side-a-intro__carga"
-    src="/media/carga_vhs.svg"
+    data-intro-carga
+    data-src="/media/carga_vhs.svg"
     alt=""
     width="640"
     height="480"
   />
   <img
     class="side-a-intro__gif"
-    src="/media/Intro_Side_A.gif"
+    data-intro-gif
+    data-src="/media/Intro_Side_A.gif"
     alt=""
     width="480"
     height="364"
@@ -25,11 +27,10 @@
     overflow: hidden;
     background-color: #000;
     pointer-events: none;
-    animation: side-a-intro-dismiss 0.01s linear 6.5s forwards;
   }
 
-  .side-a-intro[hidden] {
-    display: none;
+  .side-a-intro.is-playing {
+    animation: side-a-intro-dismiss 0.01s linear 6.5s forwards;
   }
 
   .side-a-intro::after {
@@ -57,13 +58,16 @@
     object-position: center;
   }
 
-  .side-a-intro__carga {
+  .side-a-intro.is-playing .side-a-intro__carga {
     animation: side-a-carga-hide 0.01s linear 6s forwards;
   }
 
   .side-a-intro__gif {
     visibility: hidden;
     opacity: 0;
+  }
+
+  .side-a-intro.is-playing .side-a-intro__gif {
     animation: side-a-gif-show 0.01s linear 6s forwards;
   }
 
@@ -100,13 +104,3 @@
     }
   }
 </style>
-
-<script>
-  const intro = document.querySelector<HTMLElement>('.side-a-intro');
-
-  intro?.addEventListener('animationend', (event) => {
-    if (event.animationName === 'side-a-intro-dismiss') {
-      intro.hidden = true;
-    }
-  });
-</script>

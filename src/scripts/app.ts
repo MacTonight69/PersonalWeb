@@ -1,11 +1,6 @@
 type Side = 'a' | 'b';
 
-interface SectionBlock {
-  type: 'paragraph' | 'heading' | 'terms';
-  text?: string;
-  level?: 2 | 3;
-  items?: { term: string; description: string }[];
-}
+import type { SectionBlock } from '../content/types';
 
 interface SectionData {
   id: string;
@@ -22,6 +17,7 @@ interface TypeItem {
 }
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const narrowViewport = window.matchMedia('(max-width: 54rem)');
 const root = document.documentElement;
 
 const card = document.querySelector<HTMLElement>('[data-center-card]');
@@ -42,6 +38,15 @@ const welcomeTitle = document.querySelector<HTMLElement>('#cm-title');
 const welcomeText = document.querySelector<HTMLElement>('#cm-welcome-text');
 const transition = document.querySelector<HTMLElement>('[data-side-transition]');
 const transitionVideo = document.querySelector<HTMLVideoElement>('[data-transition-video]');
+const doorScreen = document.querySelector<HTMLElement>('[data-door-screen]');
+const mainCard = document.querySelector<HTMLElement>('main.main-card');
+const intro = document.querySelector<HTMLElement>('.side-a-intro');
+const introCarga = document.querySelector<HTMLImageElement>('[data-intro-carga]');
+const introGif = document.querySelector<HTMLImageElement>('[data-intro-gif]');
+const introAudio = document.querySelector<HTMLAudioElement>('[data-intro-audio]');
+const sideAudio = document.querySelector<HTMLAudioElement>('[data-side-audio]');
+const sectionAudio = document.querySelector<HTMLAudioElement>('[data-section-audio]');
+const secretAudio = document.querySelector<HTMLAudioElement>('[data-secret-audio]');
 const metaTheme = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
 const dataNode = document.getElementById('sections-data');
 
@@ -70,7 +75,8 @@ let runToken = 0;
 let typeTimer: number | undefined;
 let activeTyping: { complete: () => void } | null = null;
 
-const normalize = (text: string) => text.replace(/\s+/g, ' ').trim();
+const normalize = (text: string) =>
+  text.replace(/[ \t\r\n\f]+/g, ' ').trim();
 let welcomeFull: string[] = [HOME_TEXT.a.title, HOME_TEXT.a.text];
 
 const isHomeId = (id: string): boolean => id === 'a-home' || id === 'b-home';
@@ -98,6 +104,10 @@ function abortTyping(): void {
   }
   activeTyping = null;
   document.querySelector('.cm-caret')?.remove();
+}
+
+function clearFlashes(): void {
+  document.querySelectorAll('.cm-flash').forEach((flash) => flash.remove());
 }
 
 function collectTextNodes(element: HTMLElement): Text[] {
@@ -329,7 +339,7 @@ function startNavCipher(button: HTMLButtonElement | null): void {
   };
 
   tick();
-  cipherTimer = window.setInterval(tick, 500);
+  cipherTimer = window.setInterval(tick, 250);
 }
 
 function startActiveCipher(): void {
@@ -352,6 +362,9 @@ const blockToPlainText = (block: SectionBlock): string => {
       .map((item) => `${item.term}: ${item.description}`)
       .join(' ');
   }
+  if (block.type === 'verse') {
+    return (block.lines ?? []).join(' ');
+  }
   return block.text ?? '';
 };
 
@@ -372,7 +385,20 @@ function selectTab(id: string): void {
   });
 
   const tab = getTab(id);
-  if (tab && card) card.setAttribute('aria-labelledby', tab.id);
+  if (card) {
+    if (tab) {
+      card.removeAttribute('aria-label');
+      card.setAttribute('aria-labelledby', tab.id);
+    } else {
+      card.removeAttribute('aria-labelledby');
+      card.setAttribute('aria-label', 'Hidden section');
+    }
+  }
+
+  if (!tab) {
+    const fallback = getTab(`${side}-home`);
+    if (fallback) fallback.tabIndex = 0;
+  }
 }
 
 function renderSection(section: SectionData, animate: boolean): void {
@@ -409,6 +435,18 @@ function renderSection(section: SectionData, animate: boolean): void {
       paragraph.className = 'cm-paragraph';
       paragraph.textContent = display(block.text ?? '');
       body.append(paragraph);
+      continue;
+    }
+
+    if (block.type === 'verse') {
+      const verse = document.createElement('p');
+      verse.className = 'cm-paragraph cm-verse';
+      const lines = block.lines ?? [];
+      lines.forEach((line, index) => {
+        verse.append(document.createTextNode(display(line)));
+        if (index < lines.length - 1) verse.append(document.createElement('br'));
+      });
+      body.append(verse);
       continue;
     }
 
@@ -450,14 +488,14 @@ function renderSection(section: SectionData, animate: boolean): void {
   const items = nodes.map((node) => ({
     node,
     full: node.data,
-    speed: 10,
+    speed: 5,
   }));
   const total = items.reduce((sum, item) => sum + item.full.length, 0);
   const chunk = Math.max(1, Math.min(10, Math.ceil(total / 800)));
 
   startTyping(items, {
     chunk,
-    gap: 90,
+    gap: 45,
     scrollRoot: viewport,
     onDone: () => card.setAttribute('aria-busy', 'false'),
   });
@@ -468,8 +506,9 @@ function renderSection(section: SectionData, animate: boolean): void {
 function showWelcome(): void {
   if (!welcome || !sectionEl || !card) return;
 
+  stopSecretAudio();
   abortTyping();
-  document.querySelectorAll('.cm-flash').forEach((flash) => flash.remove());
+  clearFlashes();
   activeId = null;
   card.classList.remove('is-section', 'is-binary');
   card.setAttribute('aria-busy', 'false');
@@ -489,13 +528,15 @@ function showWelcome(): void {
 async function activateHome(): Promise<void> {
   if (!welcome || !sectionEl || !card) return;
 
+  stopSecretAudio();
+
   const run = ++runToken;
   activeId = null;
+  startSideMusic(side);
   selectTab(`${side}-home`);
   abortTyping();
-  document.querySelectorAll('.cm-flash').forEach((flash) => flash.remove());
+  clearFlashes();
 
-  const intro = document.querySelector<HTMLElement>('.side-a-intro');
   if (intro && !intro.hidden) intro.hidden = true;
 
   setWelcomeContent(side);
@@ -522,7 +563,7 @@ async function activateHome(): Promise<void> {
   typeWelcome(() => card?.setAttribute('aria-busy', 'false'));
   startActiveCipher();
 
-  if (window.matchMedia('(max-width: 54rem)').matches) {
+  if (narrowViewport.matches) {
     card.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 }
@@ -572,7 +613,6 @@ function playTransitionVideo(): Promise<void> {
     transitionVideo.addEventListener('error', onError);
     timer = window.setTimeout(finish, 8000);
 
-    transitionVideo.muted = true;
     try {
       transitionVideo.currentTime = 0;
     } catch {
@@ -592,6 +632,8 @@ function hideTransition(): void {
 function playCardFlash(duration: number): Promise<void> {
   if (!card) return Promise.resolve();
 
+  playSectionSound(duration);
+
   const flash = document.createElement('img');
   flash.className = 'cm-flash';
   flash.src = '/media/Intro_Side_A.gif';
@@ -607,16 +649,19 @@ function playCardFlash(duration: number): Promise<void> {
   });
 }
 
-async function activateSection(id: string): Promise<void> {
+async function activateSection(id: string, keepAudio = false): Promise<void> {
   const section = sectionsById.get(id);
   if (!section) return;
+
+  if (!keepAudio) stopSecretAudio();
 
   const run = ++runToken;
   activeId = id;
   selectTab(id);
+  if (!getTab(id) && card) card.setAttribute('aria-label', section.title);
+  if (!keepAudio) startSideMusic(side);
   abortTyping();
 
-  const intro = document.querySelector<HTMLElement>('.side-a-intro');
   if (intro && !intro.hidden) intro.hidden = true;
 
   card?.classList.add('is-section');
@@ -633,7 +678,7 @@ async function activateSection(id: string): Promise<void> {
 
   renderSection(section, true);
 
-  if (window.matchMedia('(max-width: 54rem)').matches) {
+  if (narrowViewport.matches) {
     card?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 }
@@ -659,7 +704,7 @@ function setSide(next: Side): void {
   side = next;
   runToken += 1;
   abortTyping();
-  document.querySelectorAll('.cm-flash').forEach((flash) => flash.remove());
+  clearFlashes();
 
   root.dataset.side = side;
 
@@ -685,38 +730,45 @@ function setSide(next: Side): void {
 }
 
 let isChangingSide = false;
+let introCompleted = false;
+let introCargaUrl: string | null = null;
+let introGifUrl: string | null = null;
 
 async function changeSide(): Promise<void> {
   if (isChangingSide) return;
 
+  stopSecretAudio();
+  stopSideMusic();
   stopNavCipher();
 
-  const intro = document.querySelector<HTMLElement>('.side-a-intro');
   if (intro && !intro.hidden) intro.hidden = true;
 
   const next: Side = side === 'a' ? 'b' : 'a';
 
   if (reduceMotion.matches) {
     setSide(next);
+    startSideMusic(side);
     return;
   }
 
   isChangingSide = true;
   let sideApplied = false;
 
-  const applySide = (): void => {
+  const commitSide = (): void => {
     if (sideApplied) return;
     sideApplied = true;
     setSide(next);
+    startSideMusic(side, true);
   };
 
   const playback = playTransitionVideo();
-  const switchTimer = window.setTimeout(applySide, 500);
+  const switchTimer = window.setTimeout(commitSide, 500);
 
   try {
     await playback;
-    applySide();
+    commitSide();
     hideTransition();
+    unmuteSideMusic();
   } finally {
     window.clearTimeout(switchTimer);
     isChangingSide = false;
@@ -773,9 +825,247 @@ function onNavKeydown(event: KeyboardEvent): void {
   tabs[nextIndex].click();
 }
 
-function init(): void {
-  const intro = document.querySelector<HTMLElement>('.side-a-intro');
+const SIDE_AUDIO: Record<Side, string> = {
+  a: '/media/audio/Side_A.webm',
+  b: '/media/audio/Side_B.webm',
+};
 
+let sectionSoundTimer: number | undefined;
+let sideMusicGestureArmed = false;
+
+const isHiddenSection = (id: string | null): boolean =>
+  id === 'a-murphy' || id === 'b-lia';
+
+function startSideMusic(nextSide: Side, muted = false): void {
+  if (!sideAudio || isHiddenSection(activeId)) return;
+  if (isChangingSide && !muted) return;
+
+  const src = SIDE_AUDIO[nextSide];
+  if (sideAudio.getAttribute('src') !== src) {
+    sideAudio.src = src;
+    sideAudio.load();
+  }
+
+  sideAudio.loop = true;
+  sideAudio.volume = 0.35;
+  sideAudio.muted = muted;
+
+  if (!sideAudio.paused) return;
+
+  const playback = sideAudio.play();
+  if (playback) {
+    playback.catch(() => {
+      if (!muted) armSideMusicGesture();
+    });
+  }
+}
+
+function unmuteSideMusic(): void {
+  if (!sideAudio) return;
+
+  sideAudio.muted = false;
+  sideAudio.volume = 0.35;
+
+  if (!sideAudio.paused) {
+    try {
+      sideAudio.currentTime = 0;
+    } catch {
+      // Si aún no hay metadatos, la reproducción empieza desde el inicio.
+    }
+  }
+}
+
+function stopSideMusic(): void {
+  if (!sideAudio) return;
+  sideAudio.pause();
+}
+
+function armSideMusicGesture(): void {
+  if (sideMusicGestureArmed) return;
+  sideMusicGestureArmed = true;
+
+  const unlock = (event: Event): void => {
+    const target = event.target;
+    if (
+      target instanceof Element &&
+      target.closest('[data-pfp], [data-side-toggle]')
+    ) {
+      return;
+    }
+
+    window.removeEventListener('pointerdown', unlock);
+    window.removeEventListener('keydown', unlock);
+    sideMusicGestureArmed = false;
+    startSideMusic(side);
+  };
+
+  window.addEventListener('pointerdown', unlock);
+  window.addEventListener('keydown', unlock);
+}
+
+function startIntroAudio(): void {
+  if (!introAudio) return;
+
+  introAudio.pause();
+  introAudio.currentTime = 0;
+  introAudio.volume = 0.7;
+  introAudio.loop = false;
+  const playback = introAudio.play();
+  if (playback) playback.catch(() => {});
+}
+
+function stopIntroAudio(): void {
+  if (!introAudio) return;
+
+  introAudio.pause();
+  introAudio.currentTime = 0;
+}
+
+function stopSectionSound(): void {
+  if (!sectionAudio) return;
+
+  window.clearTimeout(sectionSoundTimer);
+  sectionAudio.pause();
+  sectionAudio.currentTime = 0;
+}
+
+function playSectionSound(duration: number): void {
+  if (!sectionAudio) return;
+
+  window.clearTimeout(sectionSoundTimer);
+  sectionAudio.pause();
+  sectionAudio.currentTime = 0;
+  sectionAudio.volume = 0.6;
+
+  const playback = sectionAudio.play();
+  if (playback) playback.catch(() => {});
+
+  sectionSoundTimer = window.setTimeout(() => {
+    sectionAudio.pause();
+    sectionAudio.currentTime = 0;
+  }, duration);
+}
+
+const SECRET_AUDIO: Record<Side, string> = {
+  a: '/media/audio/Murphys_Law.webm',
+  b: '/media/audio/Vanitas.webm',
+};
+
+function playSecretAudio(nextSide: Side): void {
+  if (!secretAudio) return;
+
+  secretAudio.pause();
+  secretAudio.currentTime = 0;
+  secretAudio.src = SECRET_AUDIO[nextSide];
+  secretAudio.volume = 0.65;
+  secretAudio.loop = false;
+  secretAudio.load();
+  const playback = secretAudio.play();
+  if (playback) playback.catch(() => {});
+}
+
+function stopSecretAudio(): void {
+  if (!secretAudio) return;
+
+  secretAudio.pause();
+  secretAudio.currentTime = 0;
+  secretAudio.removeAttribute('src');
+  secretAudio.load();
+}
+
+function activatePfpSection(): void {
+  const id = side === 'a' ? 'a-murphy' : 'b-lia';
+  stopSideMusic();
+  playSecretAudio(side);
+  void activateSection(id, true);
+}
+
+function onPfpKeydown(event: KeyboardEvent): void {
+  if (event.key !== 'Enter' && event.key !== ' ') return;
+  event.preventDefault();
+  activatePfpSection();
+}
+
+async function prepareIntroMedia(): Promise<void> {
+  const cargaSrc = introCarga?.dataset.src;
+  const gifSrc = introGif?.dataset.src;
+
+  const load = async (
+    src: string | undefined,
+  ): Promise<string | null> => {
+    if (!src) return null;
+    try {
+      const response = await fetch(src, { cache: 'force-cache' });
+      if (!response.ok) return null;
+      return URL.createObjectURL(await response.blob());
+    } catch {
+      return null;
+    }
+  };
+
+  const [cargaUrl, gifUrl] = await Promise.all([
+    load(cargaSrc),
+    load(gifSrc),
+  ]);
+  introCargaUrl = cargaUrl;
+  introGifUrl = gifUrl;
+}
+
+function completeIntro(): void {
+  if (introCompleted) return;
+  introCompleted = true;
+
+  if (intro) {
+    intro.classList.remove('is-playing');
+    intro.hidden = true;
+  }
+  if (mainCard) mainCard.removeAttribute('inert');
+  stopIntroAudio();
+  stopSectionSound();
+  unmuteSideMusic();
+  startSideMusic(side);
+  typeWelcome();
+}
+
+function enterFromDoor(selected: Side): void {
+  if (!doorScreen || doorScreen.hidden) return;
+
+  doorScreen.hidden = true;
+  if (selected !== side) setSide(selected);
+  startActiveCipher();
+
+  if (reduceMotion.matches || !intro) {
+    startSideMusic(side, true);
+    completeIntro();
+    return;
+  }
+
+  startSideMusic(side, true);
+  if (introCarga) {
+    const cargaSrc = introCarga.dataset.src;
+    introCarga.src =
+      introCargaUrl ??
+      (cargaSrc ? `${cargaSrc}?t=${Date.now()}` : '');
+  }
+  if (introGif) introGif.removeAttribute('src');
+  intro.hidden = false;
+  intro.classList.remove('is-playing');
+  void intro.offsetWidth;
+  intro.classList.add('is-playing');
+  startIntroAudio();
+  window.setTimeout(() => {
+    playSectionSound(500);
+    if (introGif) {
+      const gifSrc = introGif.dataset.src;
+      introGif.src =
+        introGifUrl ??
+        (gifSrc ? `${gifSrc}?t=${Date.now()}` : '');
+    }
+  }, 6000);
+  window.setTimeout(completeIntro, 7000);
+}
+
+function init(): void {
   toggleButton?.addEventListener('click', () => {
     void changeSide();
   });
@@ -785,6 +1075,9 @@ function init(): void {
   navLists.a?.addEventListener('keydown', onNavKeydown);
   navLists.b?.addEventListener('keydown', onNavKeydown);
 
+  pfp?.addEventListener('click', activatePfpSection);
+  pfp?.addEventListener('keydown', onPfpKeydown);
+
   card?.addEventListener('click', () => {
     activeTyping?.complete();
   });
@@ -793,14 +1086,21 @@ function init(): void {
   selectTab('a-home');
   startActiveCipher();
 
-  if (reduceMotion.matches || !intro || getComputedStyle(intro).display === 'none') {
-    typeWelcome();
-    return;
-  }
+  if (mainCard) mainCard.setAttribute('inert', '');
 
-  intro.addEventListener('animationend', (event) => {
+  void prepareIntroMedia();
+
+  doorScreen
+    ?.querySelectorAll<HTMLButtonElement>('[data-door]')
+    .forEach((button) => {
+      button.addEventListener('click', () => {
+        enterFromDoor(button.dataset.door === 'b' ? 'b' : 'a');
+      });
+    });
+
+  intro?.addEventListener('animationend', (event) => {
     if ((event as AnimationEvent).animationName === 'side-a-intro-dismiss') {
-      typeWelcome();
+      completeIntro();
     }
   });
 }

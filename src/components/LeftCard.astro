@@ -11,8 +11,8 @@ interface Props {
 }
 
 const {
-  profileSrc = '/images/profile-placeholder.svg',
-  profileSrcSideB = profileSrc,
+  profileSrc = '/media/PFP_Side_A.gif',
+  profileSrcSideB = '/media/PFP_Side_B.gif',
   profileAlt = 'Profile picture',
   profileWidth = 120,
   profileHeight = 120,
@@ -48,6 +48,9 @@ const fields = [
     width={profileWidth}
     height={profileHeight}
     loading="eager"
+    role="button"
+    tabindex="0"
+    aria-label="Open hidden section"
   />
 
   <ul class="left-card__fields">
@@ -75,6 +78,12 @@ const fields = [
     height: auto;
     object-fit: contain;
     border-radius: 0.5rem;
+    cursor: pointer;
+  }
+
+  .left-card__image:focus-visible {
+    outline: 2px solid var(--color-text);
+    outline-offset: 4px;
   }
 
   .left-card__image--full {

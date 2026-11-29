@@ -8,8 +8,8 @@ interface Props {
 }
 
 const {
-  bannerSrc = '/images/banner-placeholder.svg',
-  bannerSrcSideB = bannerSrc,
+  bannerSrc = '/media/banner_glitch.svg',
+  bannerSrcSideB = '/media/banner_glitch_B.svg',
   bannerAlt = 'Page banner',
   bannerWidth = 1600,
   bannerHeight = 400,
@@ -23,6 +23,10 @@ const {
     data-banner
     data-src-a={bannerSrc}
     data-src-b={bannerSrcSideB}
+    data-width-a={bannerWidth}
+    data-height-a={bannerHeight}
+    data-width-b={bannerWidth}
+    data-height-b={bannerHeight}
     alt={bannerAlt}
     width={bannerWidth}
     height={bannerHeight}
@@ -41,6 +45,6 @@ const {
     inset: 0;
     width: 100%;
     height: 100%;
-    object-fit: var(--header-banner-fit, cover);
+    object-fit: var(--header-banner-fit);
   }
 </style>
