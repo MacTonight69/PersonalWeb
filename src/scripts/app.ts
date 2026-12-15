@@ -38,7 +38,8 @@ const welcomeTitle = document.querySelector<HTMLElement>('#cm-title');
 const welcomeText = document.querySelector<HTMLElement>('#cm-welcome-text');
 const transition = document.querySelector<HTMLElement>('[data-side-transition]');
 const transitionVideo = document.querySelector<HTMLVideoElement>('[data-transition-video]');
-const doorScreen = document.querySelector<HTMLElement>('[data-door-screen]');
+const entryScreen = document.querySelector<HTMLElement>('[data-entry-screen]');
+const entryForm = document.querySelector<HTMLFormElement>('[data-entry-form]');
 const mainCard = document.querySelector<HTMLElement>('main.main-card');
 const intro = document.querySelector<HTMLElement>('.side-a-intro');
 const introCarga = document.querySelector<HTMLImageElement>('[data-intro-carga]');
@@ -46,7 +47,6 @@ const introGif = document.querySelector<HTMLImageElement>('[data-intro-gif]');
 const introAudio = document.querySelector<HTMLAudioElement>('[data-intro-audio]');
 const sideAudio = document.querySelector<HTMLAudioElement>('[data-side-audio]');
 const sectionAudio = document.querySelector<HTMLAudioElement>('[data-section-audio]');
-const secretAudio = document.querySelector<HTMLAudioElement>('[data-secret-audio]');
 const metaTheme = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
 const dataNode = document.getElementById('sections-data');
 
@@ -362,9 +362,6 @@ const blockToPlainText = (block: SectionBlock): string => {
       .map((item) => `${item.term}: ${item.description}`)
       .join(' ');
   }
-  if (block.type === 'verse') {
-    return (block.lines ?? []).join(' ');
-  }
   return block.text ?? '';
 };
 
@@ -438,18 +435,6 @@ function renderSection(section: SectionData, animate: boolean): void {
       continue;
     }
 
-    if (block.type === 'verse') {
-      const verse = document.createElement('p');
-      verse.className = 'cm-paragraph cm-verse';
-      const lines = block.lines ?? [];
-      lines.forEach((line, index) => {
-        verse.append(document.createTextNode(display(line)));
-        if (index < lines.length - 1) verse.append(document.createElement('br'));
-      });
-      body.append(verse);
-      continue;
-    }
-
     const list = document.createElement('dl');
     list.className = 'cm-terms';
 
@@ -506,7 +491,6 @@ function renderSection(section: SectionData, animate: boolean): void {
 function showWelcome(): void {
   if (!welcome || !sectionEl || !card) return;
 
-  stopSecretAudio();
   abortTyping();
   clearFlashes();
   activeId = null;
@@ -527,8 +511,6 @@ function showWelcome(): void {
 
 async function activateHome(): Promise<void> {
   if (!welcome || !sectionEl || !card) return;
-
-  stopSecretAudio();
 
   const run = ++runToken;
   activeId = null;
@@ -649,17 +631,15 @@ function playCardFlash(duration: number): Promise<void> {
   });
 }
 
-async function activateSection(id: string, keepAudio = false): Promise<void> {
+async function activateSection(id: string): Promise<void> {
   const section = sectionsById.get(id);
   if (!section) return;
-
-  if (!keepAudio) stopSecretAudio();
 
   const run = ++runToken;
   activeId = id;
   selectTab(id);
   if (!getTab(id) && card) card.setAttribute('aria-label', section.title);
-  if (!keepAudio) startSideMusic(side);
+  startSideMusic(side);
   abortTyping();
 
   if (intro && !intro.hidden) intro.hidden = true;
@@ -737,7 +717,6 @@ let introGifUrl: string | null = null;
 async function changeSide(): Promise<void> {
   if (isChangingSide) return;
 
-  stopSecretAudio();
   stopSideMusic();
   stopNavCipher();
 
@@ -833,11 +812,8 @@ const SIDE_AUDIO: Record<Side, string> = {
 let sectionSoundTimer: number | undefined;
 let sideMusicGestureArmed = false;
 
-const isHiddenSection = (id: string | null): boolean =>
-  id === 'a-murphy' || id === 'b-lia';
-
 function startSideMusic(nextSide: Side, muted = false): void {
-  if (!sideAudio || isHiddenSection(activeId)) return;
+  if (!sideAudio) return;
   if (isChangingSide && !muted) return;
 
   const src = SIDE_AUDIO[nextSide];
@@ -946,46 +922,6 @@ function playSectionSound(duration: number): void {
   }, duration);
 }
 
-const SECRET_AUDIO: Record<Side, string> = {
-  a: '/media/audio/Murphys_Law.webm',
-  b: '/media/audio/Vanitas.webm',
-};
-
-function playSecretAudio(nextSide: Side): void {
-  if (!secretAudio) return;
-
-  secretAudio.pause();
-  secretAudio.currentTime = 0;
-  secretAudio.src = SECRET_AUDIO[nextSide];
-  secretAudio.volume = 0.65;
-  secretAudio.loop = false;
-  secretAudio.load();
-  const playback = secretAudio.play();
-  if (playback) playback.catch(() => {});
-}
-
-function stopSecretAudio(): void {
-  if (!secretAudio) return;
-
-  secretAudio.pause();
-  secretAudio.currentTime = 0;
-  secretAudio.removeAttribute('src');
-  secretAudio.load();
-}
-
-function activatePfpSection(): void {
-  const id = side === 'a' ? 'a-murphy' : 'b-lia';
-  stopSideMusic();
-  playSecretAudio(side);
-  void activateSection(id, true);
-}
-
-function onPfpKeydown(event: KeyboardEvent): void {
-  if (event.key !== 'Enter' && event.key !== ' ') return;
-  event.preventDefault();
-  activatePfpSection();
-}
-
 async function prepareIntroMedia(): Promise<void> {
   const cargaSrc = introCarga?.dataset.src;
   const gifSrc = introGif?.dataset.src;
@@ -1027,11 +963,10 @@ function completeIntro(): void {
   typeWelcome();
 }
 
-function enterFromDoor(selected: Side): void {
-  if (!doorScreen || doorScreen.hidden) return;
+function enterSideA(): void {
+  if (!entryScreen || entryScreen.hidden) return;
 
-  doorScreen.hidden = true;
-  if (selected !== side) setSide(selected);
+  entryScreen.hidden = true;
   startActiveCipher();
 
   if (reduceMotion.matches || !intro) {
@@ -1075,9 +1010,6 @@ function init(): void {
   navLists.a?.addEventListener('keydown', onNavKeydown);
   navLists.b?.addEventListener('keydown', onNavKeydown);
 
-  pfp?.addEventListener('click', activatePfpSection);
-  pfp?.addEventListener('keydown', onPfpKeydown);
-
   card?.addEventListener('click', () => {
     activeTyping?.complete();
   });
@@ -1090,13 +1022,10 @@ function init(): void {
 
   void prepareIntroMedia();
 
-  doorScreen
-    ?.querySelectorAll<HTMLButtonElement>('[data-door]')
-    .forEach((button) => {
-      button.addEventListener('click', () => {
-        enterFromDoor(button.dataset.door === 'b' ? 'b' : 'a');
-      });
-    });
+  entryForm?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    enterSideA();
+  });
 
   intro?.addEventListener('animationend', (event) => {
     if ((event as AnimationEvent).animationName === 'side-a-intro-dismiss') {

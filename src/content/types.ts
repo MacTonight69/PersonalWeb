@@ -1,8 +1,7 @@
 export type SectionBlock =
   | { type: 'paragraph'; text: string }
   | { type: 'heading'; text: string; level?: 2 | 3 }
-  | { type: 'terms'; items: { term: string; description: string }[] }
-  | { type: 'verse'; lines: string[] };
+  | { type: 'terms'; items: { term: string; description: string }[] };
 
 export interface SectionContent {
   title: string;

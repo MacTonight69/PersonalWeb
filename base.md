@@ -2,7 +2,7 @@
 
 **Versión:** 5.6
 
-**Estado:** Sitio de una sola página con dos identidades visuales conmutables en el mismo documento. Home y las seis secciones profesionales / cuatro secciones de ocio se escriben dentro de CM con efecto de tipeo. El cambio de lado usa un video de transición a pantalla completa; el cambio de sección usa un destello del GIF de entrada dentro del card. Cada lado tiene su propio banner glitch, y el texto de la sección activa en CD se cifra cada 0,25 s mientras está visible. Side B usa la paleta carmesí, el retrato y la animación carmesí, y conserva el título NAVY. La entrada es una pantalla con dos puertas que eligen Side A o Side B; después se muestra la intro, que reproduce `intro.mp3` y suma `change_section.mp3` en su tramo final. Cada lado tiene su música de fondo; las secciones ocultas reproducen su propia canción y el cambio de sección tiene un efecto de sonido.
+**Estado:** Sitio de una sola página con dos identidades visuales conmutables en el mismo documento. Home y las seis secciones profesionales / cuatro secciones de ocio se escriben dentro de CM con efecto de tipeo. El cambio de lado usa un video de transición a pantalla completa; el cambio de sección usa un destello del GIF de entrada dentro del card. Cada lado tiene su propio banner glitch, y el texto de la sección activa en CD se cifra cada 0,25 s mientras está visible. Side B usa la paleta carmesí, el retrato y la animación carmesí, y conserva el título NAVY. La entrada es una pantalla con un formulario que solicita el nombre y da acceso a Side A; después se muestra la intro, que reproduce `intro.mp3` y suma `change_section.mp3` en su tramo final. Cada lado tiene su música de fondo; las secciones ocultas reproducen su propia canción y el cambio de sección tiene un efecto de sonido.
 
 **Tipo de proyecto:** Sitio web personal estático.
 
@@ -12,14 +12,14 @@
 
 La página personal es un sitio estático de presentación que reúne información sobre el propietario, su formación, su experiencia, sus proyectos y sus intereses.
 
-Todo vive en una única ruta, `/`. Al cargar se muestra una pantalla de entrada con dos puertas; al elegir una se aplica el lado y comienza la intro. Sobre ese mismo documento se alternan dos caras:
+Todo vive en una única ruta, `/`. Al cargar se muestra una pantalla de entrada con un campo de nombre; al enviar el formulario comienza la intro de Side A. Sobre ese mismo documento se alternan dos caras:
 
 - **Side A:** fondo negro, paleta lapislázuli, fuente EASVHS, filtro VHS, banner glitch azul e intro de carga.
 - **Side B:** fondo carmesí, paleta roja, retrato, animación y banner carmesí, sin filtro VHS.
 
 El botón de cambio de lado está dentro de CD, junto al título **NAVY**. No navega: cambia el tema, la lista de secciones, la imagen de CI y la animación de CD en la página actual. El cambio se cubre con `change_side.mp4` a pantalla completa. Al cambiar de lado, CM vuelve al mensaje de bienvenida.
 
-Las secciones no tienen rutas propias. Al pulsar una sección de CD, su texto se escribe en CM. Un clic sobre la PFP abre una sección oculta: **Murphy's Law** en Side A y **Vanitas** en Side B.
+Las secciones no tienen rutas propias. Al pulsar una sección de CD, su texto se escribe en CM. La PFP es una imagen no interactiva.
 
 ---
 
@@ -53,7 +53,6 @@ Las secciones no tienen rutas propias. Al pulsar una sección de CD, su texto se
 - `carga_vhs.svg` + `Intro_Side_A.gif` para la entrada de Side A.
 - `Intro_Side_A.gif` también para el destello de 0,3 s dentro de CM antes de cada cambio de texto y para el tramo final de la intro.
 - `intro.mp3` como audio de la intro, desde el inicio hasta que termina.
-- `Door_A.png` y `Door_B.png` como puertas de entrada.
 - `banner_glitch.svg` como banner de Side A.
 - `banner_glitch_B.svg` como banner de Side B.
 - `PFP_Side_A.gif` como retrato de Side A.
@@ -61,11 +60,9 @@ Las secciones no tienen rutas propias. Al pulsar una sección de CD, su texto se
 - `PFP_Side_B.gif` como retrato de Side B.
 - `i_dont_know_carmesi.svg` como animación inferior de CD en Side B.
 - `change_side.mp4` como transición al cambiar de lado, con su pista de audio.
-- `Side_A.webm` como música de fondo de Side A.
+- `Side_A.webm` como música de fondo de Side A (audio Opus extraído de `Side_A.mkv`).
 - `Side_B.webm` como música de fondo de Side B.
 - `change_section.mp3` como sonido del destello de cambio de sección y del tramo final de la intro.
-- `Murphys_Law.webm` como canción de la sección oculta de Side A.
-- `Vanitas.webm` como canción de la sección oculta de Side B.
 - `vhs-noise.svg` para el ruido del filtro VHS.
 
 No quedan recursos sin uso en `public/`: se retiraron fondos, banners viejos, iconos y galerías del diseño anterior.
@@ -76,15 +73,15 @@ No quedan recursos sin uso en `public/`: se retiraron fondos, banners viejos, ic
 
 | Ruta | Descripción |
 |---|---|
-| `/` | Puerta de entrada y página única; contiene Side A y Side B |
+| `/` | Formulario de entrada y página única; contiene Side A y Side B |
 
 ### Entrada
 
-1. Se muestra una pantalla negra con dos puertas centradas: `Door_A.png` y `Door_B.png`.
-2. En estado neutro las puertas tienen opacidad reducida; al pasar el cursor o recibir foco se iluminan con un resplandor blanco/grisáceo y recuperan su opacidad.
-3. Un clic, Enter o Espacio en la primera puerta elige **Side A**; la segunda elige **Side B**.
-4. La pantalla de puertas se oculta y comienza la intro actual de 6,5 s; al empezar suena `intro.mp3`. Los medios de la intro se insertan en ese momento: la carga al inicio y el GIF a los 6 s, para que sus animaciones internas empiecen exactamente entonces.
-5. A los 6 s, cuando aparece `Intro_Side_A.gif`, suena `change_section.mp3` durante los 0,5 s que dura ese tramo. La música del lado elegido se inicia silenciada al pulsar la puerta y se activa al terminar la intro.
+1. Se muestra una pantalla negra con un formulario centrado y la estética de Side A.
+2. El subtítulo visible **Enter your name** es la etiqueta de un campo de texto; debajo hay un botón de envío.
+3. Un clic en **Enter Side A** o la tecla Enter envía el formulario y da acceso a **Side A**. El nombre no se almacena ni se incorpora al contenido.
+4. La pantalla de entrada se oculta y comienza la intro actual de 6,5 s; al empezar suena `intro.mp3`. Los medios de la intro se insertan en ese momento: la carga al inicio y el GIF a los 6 s, para que sus animaciones internas empiecen exactamente entonces.
+5. A los 6 s, cuando aparece `Intro_Side_A.gif`, suena `change_section.mp3` durante los 0,5 s que dura ese tramo. La música de Side A se inicia silenciada al enviar el formulario y se activa al terminar la intro.
 6. Mientras la entrada o la intro están visibles, CP queda inerte para que el foco no pase al contenido de fondo.
 
 El cambio de lado se realiza con `SideToggle.astro`, un `<button>` situado junto al título **NAVY** de CD.
@@ -112,11 +109,10 @@ Durante el video la interfaz queda cubierta, por lo que no se puede iniciar otra
 
 - **Side A:** `Side_A.webm` en bucle y volumen moderado.
 - **Side B:** `Side_B.webm` en bucle y volumen moderado.
-- **Sección oculta:** la música del lado se pausa; suena `Murphys_Law.webm` en Side A o `Vanitas.webm` en Side B. Al salir, la música del lado se reanuda.
 - **Intro:** `intro.mp3` suena desde el inicio de la intro hasta que termina. A los 6 s, con `Intro_Side_A.gif`, se suma `change_section.mp3` durante los 0,5 s del tramo final.
 - **Cambio de sección:** `change_section.mp3` suena durante los 0,3 s del destello del GIF y se detiene al mismo tiempo.
 - **Transición de lado:** `change_side.mp4` incluye su propia pista de audio. La música de fondo se detiene antes del video y la del lado nuevo empieza silenciada bajo la capa, para no superponerse.
-- Los audios se inician con una acción del usuario. La puerta elegida arranca la música silenciada y la desilencia al terminar la intro. Si el navegador bloquea la reproducción automática, la música de fondo se reintenta en el primer gesto que no sea la PFP ni el botón de lado.
+- Los audios se inician con una acción del usuario. El envío del formulario arranca la música silenciada y la desilencia al terminar la intro. Si el navegador bloquea la reproducción automática, la música de fondo se reintenta en el primer gesto que no sea la PFP ni el botón de lado.
 
 ---
 
@@ -126,7 +122,7 @@ Todo el contenido visible vive dentro de **CP (Card Principal)**.
 
 | Contenedor | Nombre | Función |
 |---|---|---|
-| Entrada | Pantalla de puertas | Elige Side A o Side B antes de la intro |
+| Entrada | Formulario de nombre | Da acceso a Side A antes de la intro |
 | CA | Card superior | Banner animado; azul en Side A y carmesí en Side B |
 | CI | Card izquierda | Retrato y campos personales |
 | CM | Card central | Bienvenida y texto de la sección activa |
@@ -164,18 +160,15 @@ La distribución es la misma en ambos lados: CA arriba y CI/CM/CD en tres column
 - Side B: margen de 18 px alrededor del retrato; el borde carmesí queda pegado a la imagen.
 - Campos: Usuario, Nombre, Fecha de nacimiento, País e Idiomas, con texto ligeramente mayor que en la versión anterior.
 - En Side B la imagen tiene borde y sombra carmesí.
-- La PFP es un botón accesible: un clic, Enter o Espacio abre la sección oculta del lado actual, pausa la música de fondo y reproduce su canción.
+- La PFP es una imagen no interactiva; ya no abre secciones ni reproduce canciones.
 
 ### CM
 
 - Estado inicial: **Home**, con **Layer: 088** y el texto de bienvenida.
 - Estado de sección: título y contenido de la sección elegida.
-- Estado oculto: letras y canción del lado actual, activadas desde la PFP.
 - El contenido tiene scroll interno cuando supera la altura del card.
 - El texto visible se escribe progresivamente; una copia oculta conserva el texto completo para lectores de pantalla.
-- Las letras usan versos con saltos de línea reales y conservan los espacios ideográficos del original.
 - El GIF de entrada se muestra dentro de CM durante 0,3 s antes de sustituir el texto; ese destello reproduce `change_section.mp3` durante el mismo tiempo.
-- La canción de la sección oculta se reproduce desde el clic de la PFP y se detiene al salir.
 - Un clic dentro de CM completa inmediatamente el tipeo en curso.
 
 ### CD
@@ -198,10 +191,9 @@ La distribución es la misma en ambos lados: CA arriba y CI/CM/CD en tres column
 
 El contenido está tipado en `src/content/`.
 
-- `types.ts`: `SectionBlock`, `SectionContent`, `SectionEntry`; incluye el bloque `verse` para letras.
-- `sections.ts`: contenido de Side A, ensamblado de ambas listas y registro de las secciones ocultas.
+- `types.ts`: `SectionBlock`, `SectionContent`, `SectionEntry`.
+- `sections.ts`: contenido de Side A y ensamblado de ambas listas.
 - `sideB.ts`: ensayos completos de Games, Anime, Music y Literature como bloques de texto, sin galerías ni datos de portadas.
-- `lyrics.ts`: secciones ocultas `a-murphy` y `b-lia`, generadas a partir de `murphy.md` y `lia.md`.
 
 ### Home
 
@@ -234,19 +226,10 @@ El contenido está tipado en `src/content/`.
 
 Solo se traslada el texto de los ensayos. Las portadas, galerías y notas por elemento del diseño anterior no se renderizan.
 
-### Secciones ocultas de la PFP
+### Secciones ocultas de la PFP (eliminadas)
 
-| Lado | ID | Título | Subtítulo |
-|---|---|---|---|
-| Side A | `a-murphy` | Murphy's Law | Death Ohagi feat. Kasane Teto |
-| Side B | `b-lia` | Vanitas | Release Hallucination |
-
-- No aparecen en CD; se abren solo desde la PFP.
-- El contenido se guarda en `src/content/lyrics.ts` como bloques `verse`.
-- Al abrirse, no queda ninguna pestaña activa; la pestaña Home conserva el foco itinerante.
-- CM usa `aria-label` con el título de la sección oculta en lugar de `aria-labelledby`.
-- Side A reproduce `Murphys_Law.webm`; Side B reproduce `Vanitas.webm`.
-- La música de fondo del lado se pausa al entrar en la sección oculta y se reanuda al salir.
+- La PFP ya no es interactiva y no existen secciones ocultas: `src/content/lyrics.ts` y sus audios (`Murphys_Law.webm`, `Vanitas.webm`) fueron eliminados.
+- Los documentos de origen `murphy.md` y `lia.md` se conservan como archivo, sin uso en tiempo de ejecución.
 
 ### Future Vision en binario
 
@@ -274,7 +257,7 @@ Con `prefers-reduced-motion: reduce` no se muestra el GIF, el texto aparece comp
 - Cambia cada 0,25 s entre ROT13, ROT7, Atbash, Vigenère con clave NAVY, una sustitución alfabética propia y dos mezclas que incluyen mayúsculas, minúsculas, dígitos y símbolos ASCII.
 - Conserva la longitud exacta del texto y los espacios; no usa alfabetos árabes, japoneses ni emojis.
 - El `aria-label` de cada pestaña conserva el nombre real, de modo que el cifrado es solo visual.
-- Se apaga y restaura el texto original al cambiar de sección, volver a Home, cambiar de lado, comenzar la transición de lado o abrir una sección oculta.
+- Se apaga y restaura el texto original al cambiar de sección, volver a Home, cambiar de lado o comenzar la transición de lado.
 - Con `prefers-reduced-motion: reduce` permanece apagado.
 
 El tipeo del mensaje de bienvenida conserva los tiempos originales: 88 ms por carácter en el título y 24 ms en el párrafo.
@@ -285,7 +268,7 @@ El tipeo del mensaje de bienvenida conserva los tiempos originales: 88 ms por ca
 
 - Fondo negro, bordes lapislázuli, títulos azules y texto azul claro.
 - Fuente EASVHS; los caracteres sin glifo caen a `Courier New`.
-- Intro de 6,5 s tras elegir puerta: 6 s de `carga_vhs.svg` y 0,5 s de `Intro_Side_A.gif`.
+- Intro de 6,5 s tras enviar el formulario: 6 s de `carga_vhs.svg` y 0,5 s de `Intro_Side_A.gif`.
 - Filtro VHS con scanlines, ruido, aberración cromática, parpadeo y tracking.
 - Banner glitch azul (`banner_glitch.svg`), visible completo en CA.
 - Retrato animado.
@@ -313,16 +296,15 @@ El tipeo del mensaje de bienvenida conserva los tiempos originales: 88 ms por ca
 - Pestañas con `role="tablist"`, `role="tab"`, `aria-selected`, `aria-controls` y foco itinerante.
 - CM como `role="tabpanel"` con `tabindex="0"` y `aria-labelledby` dinámico; en secciones ocultas usa `aria-label` con el título.
 - Región `aria-live="polite"` que anuncia la sección activa.
-- La PFP es `role="button"`, `tabindex="0"` y responde a Enter/Espacio, con foco visible.
+- La PFP es una imagen no interactiva, sin rol de botón ni atajos de teclado.
 - Copia `sr-only` del texto completo de cada sección.
 - `aria-busy` en CM durante la transición.
 - Foco visible en botones y pestañas.
 - El cifrado de CD es visual: el `aria-label` de cada pestaña conserva siempre el nombre real.
 - `prefers-reduced-motion` respetado en intro, video de lado, destello, tipeo, cifrado de navegación, VHS y glitch.
 - Los audios están en elementos `audio` ocultos, se inician con una acción del usuario y se detienen o pausan al cambiar de contexto.
-- La música de fondo se pausa en la sección oculta y se reanuda al salir.
 - El sonido de cambio de sección se corta exactamente al terminar el destello de 0,3 s.
-- La entrada usa dos botones nativos con `aria-label`; CP queda `inert` hasta terminar la intro.
+- La entrada usa un formulario nativo con una etiqueta visible asociada al campo y un botón `submit`; CP queda `inert` hasta terminar la intro.
 - El video de transición de lado incluye su propia pista de audio y no se anuncia a lectores de pantalla (`aria-hidden`).
 
 ---
@@ -344,8 +326,6 @@ PersonalWeb/
 ├── public/
 │   ├── fonts/easvhs.ttf
 │   ├── images/
-│   │   ├── Door_A.png
-│   │   ├── Door_B.png
 │   │   ├── banner_glitch.svg
 │   │   └── banner_glitch_B.svg
 │   ├── media/
@@ -360,14 +340,12 @@ PersonalWeb/
 │   │       ├── intro.mp3
 │   │       ├── Side_A.webm
 │   │       ├── Side_B.webm
-│   │       ├── change_section.mp3
-│   │       ├── Murphys_Law.webm
-│   │       └── Vanitas.webm
+│   │       └── change_section.mp3
 │   └── textures/vhs-noise.svg
 │
 ├── src/
 │   ├── components/
-│   │   ├── DoorScreen.astro
+│   │   ├── EntryScreen.astro
 │   │   ├── MainCard.astro
 │   │   ├── HeaderCard.astro
 │   │   ├── LeftCard.astro
@@ -383,7 +361,6 @@ PersonalWeb/
 │   │   ├── types.ts
 │   │   ├── sections.ts
 │   │   ├── sideB.ts
-│   │   └── lyrics.ts
 │   ├── scripts/app.ts
 │   └── styles/
 │       ├── global.css
@@ -409,21 +386,20 @@ PersonalWeb/
 |---|---|
 | `src/layouts/BaseLayout.astro` | Documento HTML, precargas, intro, transición, VHS y entrada del script |
 | `src/pages/index.astro` | Página única con pantalla de entrada y CP |
-| `src/scripts/app.ts` | Entrada, intro, tipeo, paneles, pestañas, secciones ocultas, audio, cambio de lado, video y accesibilidad |
-| `src/components/DoorScreen.astro` | Pantalla de entrada con las dos puertas y sus estados de foco/hover |
+| `src/scripts/app.ts` | Entrada, intro, tipeo, paneles, pestañas, audio, cambio de lado, video y accesibilidad |
+| `src/components/EntryScreen.astro` | Pantalla de entrada con el formulario de nombre y la estética de Side A |
 | `src/components/MainCard.astro` | CP y composición de las cuatro subcards |
 | `src/components/HeaderCard.astro` | Banner de CA; intercambia la variante A/B |
-| `src/components/LeftCard.astro` | Retrato interactivo y campos personales; datos para ambos lados |
+| `src/components/LeftCard.astro` | Retrato no interactivo y campos personales; datos para ambos lados |
 | `src/components/CenterCard.astro` | CM, bienvenida, secciones, datos serializados, destello y elementos de audio |
 | `src/components/RightCard.astro` | NAVY, listas de secciones, botón de lado y animación |
 | `src/components/SideToggle.astro` | Botón de cambio de Side A/Side B |
-| `src/components/SideAIntro.astro` | Intro VHS de 6,5 s, oculta hasta elegir una puerta; sus medios se insertan al inicio y a los 6 s |
+| `src/components/SideAIntro.astro` | Intro VHS de 6,5 s, oculta hasta enviar el formulario; sus medios se insertan al inicio y a los 6 s |
 | `src/components/SideTransition.astro` | Capa del video `change_side.mp4` |
 | `src/components/VhsOverlay.astro` | Capas del filtro VHS |
 | `src/content/types.ts` | Tipos del contenido |
-| `src/content/sections.ts` | Contenido de Side A, listas de navegación y registro de secciones ocultas |
+| `src/content/sections.ts` | Contenido de Side A y listas de navegación |
 | `src/content/sideB.ts` | Ensayos de Games/Anime/Music/Literature como bloques de texto |
-| `src/content/lyrics.ts` | Letras de Murphy's Law y Vanitas como bloques `verse` |
 | `src/styles/global.css` | Variables de distribución, base, CP y responsive |
 | `src/styles/themes.css` | Paletas de Side A y Side B |
 | `src/styles/vhs.css` | Efectos y accesibilidad del filtro VHS |
@@ -451,21 +427,20 @@ npm run typecheck   # equivale a npx tsc --noEmit
 
 ### Implementado
 
-- Página única sin rutas de sección, con pantalla de entrada de dos puertas.
+- Página única sin rutas de sección, con pantalla de entrada mediante formulario.
 - Cambio de lado en el mismo documento.
 - Home en ambos lados, con el texto inicial de CM y texto propio en Side B.
 - Texto de sección en CM con tipeo y scroll interno.
 - Destello del GIF dentro de CM.
-- Entrada con dos puertas, opacidad neutra y resplandor al hover/foco.
-- La intro se muestra solo después de elegir una puerta; suena `intro.mp3` y, en el tramo de `Intro_Side_A.gif`, `change_section.mp3`.
+- Entrada con subtítulo **Enter your name**, campo de texto y botón de envío, con la paleta y los estados de foco de Side A.
+- La intro se muestra solo después de enviar el formulario; suena `intro.mp3` y, en el tramo de `Intro_Side_A.gif`, `change_section.mp3`.
 - La música del lado arranca al terminar la intro.
 - Transición en video a pantalla completa al cambiar de lado, con su pista de audio.
-- Música de fondo por lado: `Side_A.webm` y `Side_B.webm`, con pausa al entrar en la sección oculta y reanudación al salir.
+- Música de fondo por lado: `Side_A.webm` (audio extraído de `Side_A.mkv`) y `Side_B.webm`, en bucle.
 - Sonido `change_section.mp3` durante los 0,3 s del destello de cambio de sección y durante el tramo final de la intro.
 - El nuevo lado se aplica 0,5 s después de iniciar el video, oculto bajo la capa.
 - Cifrado cada 0,25 s de la entrada activa de CD, con longitud constante; Home arranca cifrada al cargar.
-- Secciones ocultas desde la PFP: Murphy's Law en Side A y Vanitas en Side B, cada una con su canción.
-- El audio se inicia con el clic de la PFP y se detiene al volver a Home, abrir una sección o cambiar de lado.
+- Sin secciones ocultas: la PFP ya no es interactiva y `src/content/lyrics.ts` fue eliminado junto con `Murphys_Law.webm` y `Vanitas.webm`.
 - Tipeo de secciones al doble de velocidad: 5 ms por paso y 45 ms entre bloques.
 - Cifrados con letras, dígitos y símbolos ASCII.
 - Banners glitch propios para Side A y Side B.
@@ -485,7 +460,7 @@ npm run typecheck   # equivale a npx tsc --noEmit
 ### Pendiente
 
 - Valorar si el estado del lado debe persistir entre recargas (`localStorage`).
-- Revisar el peso de `PFP_Side_B.gif` (1,9 MB), `i_dont_know_carmesi.svg` (2,1 MB), `change_side.mp4` (2 MB), `intro.mp3` (3,7 MB), `Side_A.webm` (5,6 MB), `Side_B.webm` (11,1 MB), `Murphys_Law.webm` (35 MB) y `Vanitas.webm` (18,7 MB).
+- Revisar el peso de `PFP_Side_B.gif` (1,9 MB), `i_dont_know_carmesi.svg` (2,1 MB), `change_side.mp4` (2 MB), `intro.mp3` (3,7 MB), `Side_A.webm` (7,5 MB) y `Side_B.webm` (11,1 MB).
 - Añadir favicon, Open Graph y sitemap.
 - Añadir un script de verificación (`astro check`) si se desea validación de plantillas en CI.
 

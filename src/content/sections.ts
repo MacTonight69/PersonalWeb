@@ -5,7 +5,6 @@ import {
   literatureBlocks,
   musicBlocks,
 } from './sideB';
-import { liaSection, murphySection } from './lyrics';
 
 const profileSection: SectionContent = {
   title: "Professional Profile",
@@ -252,8 +251,6 @@ const sideBEntries: SectionEntry[] = [
 export const sectionEntries: SectionEntry[] = [
   ...sideAEntries,
   ...sideBEntries,
-  murphySection,
-  liaSection,
 ];
 
 export const sectionNavA = [

@@ -1,0 +1,105 @@
+<section class="entry-screen" data-entry-screen aria-label="Side A entry">
+  <form class="entry-screen__form" data-entry-form>
+    <div class="entry-screen__field">
+      <label class="entry-screen__label" for="entry-name">
+        Enter your name
+      </label>
+      <input
+        class="entry-screen__input"
+        id="entry-name"
+        name="name"
+        type="text"
+        autocomplete="name"
+        enterkeyhint="done"
+      />
+    </div>
+
+    <button class="entry-screen__submit" type="submit">
+      Enter Side A
+    </button>
+  </form>
+</section>
+
+<style>
+  .entry-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    display: grid;
+    place-items: center;
+    overflow-y: auto;
+    box-sizing: border-box;
+    padding: clamp(1rem, 4vw, 2rem);
+    background-color: var(--color-background);
+  }
+
+  .entry-screen__form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    width: min(100%, 24rem);
+  }
+
+  .entry-screen__field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+  }
+
+  .entry-screen__label {
+    color: var(--color-title);
+    font-size: clamp(1.25rem, 3vw, 1.75rem);
+    line-height: 1.2;
+    text-align: center;
+  }
+
+  .entry-screen__input {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.75rem 1rem;
+    font: inherit;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--color-text);
+    caret-color: var(--color-text);
+    background-color: transparent;
+    border: 1px solid var(--color-border);
+    border-radius: 0.5rem;
+  }
+
+  .entry-screen__input:hover {
+    border-color: var(--color-title);
+  }
+
+  .entry-screen__input:focus-visible {
+    outline: 2px solid var(--color-text);
+    outline-offset: 2px;
+  }
+
+  .entry-screen__submit {
+    align-self: center;
+    min-width: 10rem;
+    min-height: 3rem;
+    padding: 0.75rem 1.25rem;
+    font: inherit;
+    font-size: 1rem;
+    line-height: 1;
+    color: var(--color-text);
+    background-color: transparent;
+    border: 1px solid var(--color-border);
+    border-radius: 0.5rem;
+    cursor: pointer;
+  }
+
+  .entry-screen__submit:hover {
+    color: var(--color-background);
+    background-color: var(--color-title);
+    border-color: var(--color-title);
+  }
+
+  .entry-screen__submit:focus-visible {
+    outline: 2px solid var(--color-text);
+    outline-offset: 2px;
+  }
+</style>
